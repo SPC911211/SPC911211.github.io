@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>白鹿原影视城 - 研学领队评价系统</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Microsoft YaHei",sans-serif}
+body{background:#f7f8fa;padding:15px}
+.login-wrap{height:100vh;display:flex;align-items:center;justify-content:center}
+.login-box{max-width:400px;width:100%;background:#fff;padding:30px;border-radius:12px;box-shadow:0 2px 15px rgba(0,0,0,0.08)}
+.login-box h2{text-align:center;color:#9c3e1f;margin-bottom:20px}
+.login-item{margin-bottom:16px}
+.login-item label{display:block;margin-bottom:6px;font-weight:bold}
+.login-item input{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px}
+.login-btn{width:100%;padding:14px;background:#9c3e1f;color:#fff;border:none;border-radius:8px;font-size:16px;cursor:pointer}
+.container{max-width:700px;margin:0 auto;background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,0.05);position:relative}
+.logo-bar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:20px;border-bottom:1px solid #eee;padding-bottom:15px}
+.logo-left{display:flex;align-items:center;gap:12px}
+.logo-left img{height:60px}
+.logo-right img{height:50px}
+.title{font-size:20px;color:#9c3e1f;font-weight:bold}
+.qrcode-box{text-align:center;margin:20px 0}
+#qrcode{margin:0 auto}
+.qrcode-box p{margin-top:8px;color:#666}
+.form-item{margin-bottom:16px}
+.form-item label{display:block;margin-bottom:6px;font-weight:bold;color:#333}
+.form-item input{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px}
+.form-item textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;min-height:80px;resize:vertical}
+.score-line{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f0f0f0}
+.score-line input{width:80px;text-align:right}
+.total{background:#fff1ec;padding:14px;border-radius:8px;text-align:center;margin:20px 0}
+.total h3{color:#9c3e1f}
+.btn{width:100%;padding:14px;background:#9c3e1f;color:#fff;border:none;border-radius:8px;font-size:16px;margin-bottom:10px;cursor:pointer}
+.btn-outline{background:#fff;color:#9c3e1f;border:1px solid #9c3e1f}
+.btn-admin-small{position:absolute;top:10px;right:15px;padding:4px 10px;font-size:12px;background:#333;color:#fff;border:none;border-radius:4px;cursor:pointer;opacity:0.6}
+.btn-admin-small:hover{opacity:1}
+.del-btn{background:#f53f3f;color:#fff;border:none;padding:6px 10px;border-radius:4px;cursor:pointer}
+.result{background:#f9fff5;padding:20px;border-radius:10px;line-height:2;margin-top:20px;display:none}
+.result h3{color:#1a9f60;text-align:center}
+.admin-panel{display:none;max-width:1000px;margin:30px auto}
+.head-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.filter{display:flex;gap:10px;margin-bottom:15px;flex-wrap:wrap}
+.filter select,.filter button{padding:8px 12px;border-radius:6px;border:1px solid #ddd}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{border:1px solid #eee;padding:10px;text-align:center}
+th{background:#fcf3f0;color:#9c3e1f}
+.stat{background:#fff;padding:15px;border-radius:8px;margin-bottom:15px;display:flex;gap:20px;flex-wrap:wrap}
+.stat-item{flex:1;min-width:120px;text-align:center}
+.stat-num{font-size:22px;font-weight:bold;color:#9c3e1f}
+.hide-print{display:block}
+@media print{.hide-print{display:none}}
+</style>
+</head>
+<body>
+<div class="login-wrap" id="loginPage">
+  <div class="login-box">
+    <h2>管理员登录</h2>
+    <div class="login-item">
+      <label>密码</label>
+      <input type="password" id="adminPwd" placeholder="请输入管理员密码">
+    </div>
+    <button class="login-btn" onclick="doLogin()">登录后台</button>
+  </div>
+</div>
+
+<div class="container" id="scorePage" style="display:none">
+<button class="btn-admin-small" onclick="gotoAdmin()">管理后台</button>
+<div class="logo-bar">
+  <div class="logo-left">
+    <img src="https://p3-flow-image-sign.byteimg.com/tos-cn-i-a9rns3fr38/3111e0990602473899c00387c2773401~tplv-a9rns3fr38-image.image" alt="白鹿原影视城">
+    <div class="title">研学讲解员服务评价打分表</div>
+  </div>
+  <div class="logo-right">
+    <img src="https://pic.baike.soso.com/ugc/baikepic2/1539/20220610092457_36596.jpeg/0" alt="陕旅集团">
+  </div>
+</div>
+
+<div class="qrcode-box hide-print">
+  <div id="qrcode"></div>
+  <p>微信扫码填写评价</p>
+</div>
+
+<div class="form-item">
+  <label>讲解员姓名</label>
+  <input type="text" id="speaker" placeholder="必填">
+</div>
+<div class="form-item">
+  <label>学校名称</label>
+  <input type="text" id="school">
+</div>
+<div class="form-item">
+  <label>班级</label>
+  <input type="text" id="cls">
+</div>
+
+<div class="form-item">
+  <label>职业仪容礼仪（0-15分）</label>
+  <div class="score-line">
+    <span>着装规范整洁、妆容得体；言行礼貌耐心；举止标准、职业素养良好</span>
+    <input type="number" id="s1" min="0" max="15" value="0" oninput="calc()">
+  </div>
+</div>
+<div class="form-item">
+  <label>专业讲解能力（0-35分）</label>
+  <div class="score-line">
+    <span>知识准确、贴合文化历史；普通话标准流畅；逻辑清晰紧扣主题；讲解生动有趣</span>
+    <input type="number" id="s2" min="0" max="35" value="0" oninput="calc()">
+  </div>
+</div>
+<div class="form-item">
+  <label>互动答疑（0-10分）</label>
+  <div class="score-line">
+    <span>主动互动引导思考；耐心细致答疑；关注全体学生、带动研学氛围</span>
+    <input type="number" id="s3" min="0" max="10" value="0" oninput="calc()">
+  </div>
+</div>
+<div class="form-item">
+  <label>团队管理与安全服务（0-25分）</label>
+  <div class="score-line">
+    <span>维护队伍秩序、杜绝喧哗；安全意识强、规避隐患；配合老师、执行力强</span>
+    <input type="number" id="s4" min="0" max="25" value="0" oninput="calc()">
+  </div>
+</div>
+<div class="form-item">
+  <label>服务态度（0-15分）</label>
+  <div class="score-line">
+    <span>待人热情尊重师生、无敷衍懈怠；态度亲和耐心、服务意识到位</span>
+    <input type="number" id="s5" min="0" max="15" value="0" oninput="calc()">
+  </div>
+</div>
+
+<div class="form-item">
+  <label>整体体验评价·意见建议（讲解员服务）</label>
+  <textarea id="suggest" placeholder="请填写对本次研学讲解服务的整体评价、意见或建议..."></textarea>
+</div>
+
+<div class="total">
+  <h3>当前总分：<span id="total">0</span> 分</h3>
+</div>
+
+<button class="btn" onclick="submitScore()">提交评价</button>
+
+<div class="result" id="result">
+  <h3>评价提交成功</h3>
+  <p><strong>讲解员：</strong><span id="show_speaker"></span></p>
+  <p><strong>学校：</strong><span id="show_school"></span>  班级：<span id="show_cls"></span></p>
+  <p><strong>仪容礼仪：</strong><span id="show_s1"></span>/15</p>
+  <p><strong>讲解能力：</strong><span id="show_s2"></span>/35</p>
+  <p><strong>互动答疑：</strong><span id="show_s3"></span>/10</p>
+  <p><strong>安全管理：</strong><span id="show_s4"></span>/25</p>
+  <p><strong>服务态度：</strong><span id="show_s5"></span>/15</p>
+  <p><strong>意见建议：</strong><span id="show_suggest"></span></p>
+  <p><strong>时间：</strong><span id="show_time"></span></p>
+  <p style="font-size:18px;font-weight:bold;margin-top:10px">总分：<span id="show_total"></span> 分</p>
+</div>
+</div>
+
+<div class="admin-panel" id="adminPage">
+  <div class="head-bar">
+    <h2 style="color:#9c3e1f">评价数据管理后台</h2>
+    <div>
+      <button class="btn" style="width:auto" onclick="logout()">退出登录</button>
+    </div>
+  </div>
+  <div class="stat">
+    <div class="stat-item"><div>总评价</div><div class="stat-num" id="st_total">0</div></div>
+    <div class="stat-item"><div>本月</div><div class="stat-num" id="st_month">0</div></div>
+    <div class="stat-item"><div>本周</div><div class="stat-num" id="st_week">0</div></div>
+    <div class="stat-item"><div>本年</div><div class="stat-num" id="st_year">0</div></div>
+  </div>
+  <div class="filter">
+    <select id="filter">
+      <option value="all">全部记录</option>
+      <option value="week">本周</option>
+      <option value="month">本月</option>
+      <option value="year">本年</option>
+    </select>
+    <button onclick="loadData()">刷新</button>
+    <button onclick="exportExcel()" style="background:#0d71e7;color:#fff">导出Excel</button>
+  </div>
+  <div style="overflow-x:auto">
+    <table>
+      <thead>
+        <tr>
+          <th>操作</th>
+          <th>时间</th><th>讲解员</th><th>学校</th><th>班级</th>
+          <th>仪容</th><th>讲解</th><th>互动</th><th>安全</th><th>态度</th><th>总分</th>
+        </tr>
+      </thead>
+      <tbody id="dataList"></tbody>
+    </table>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+const PASSWORD = "888888";
+QRCode.toCanvas(document.getElementById('qrcode'), window.location.href, { width: 180 });
+
+function calc(){
+  let v1 = Math.min(+document.getElementById('s1').value || 0, 15);
+  let v2 = Math.min(+document.getElementById('s2').value || 0, 35);
+  let v3 = Math.min(+document.getElementById('s3').value || 0, 10);
+  let v4 = Math.min(+document.getElementById('s4').value || 0, 25);
+  let v5 = Math.min(+document.getElementById('s5').value || 0, 15);
+  document.getElementById('s1').value = v1;
+  document.getElementById('s2').value = v2;
+  document.getElementById('s3').value = v3;
+  document.getElementById('s4').value = v4;
+  document.getElementById('s5').value = v5;
+  let total = v1 + v2 + v3 + v4 + v5;
+  total = Math.min(total, 100);
+  document.getElementById('total').innerText = total;
+  return total;
+}
+
+// 提交到服务器
+async function submitScore(){
+  let name = document.getElementById('speaker').value.trim();
+  if(!name){alert('请填写讲解员姓名');return}
+  let total = calc();
+  let now = new Date().toLocaleString();
+  let suggest = document.getElementById('suggest').value;
+  let data = {
+    speaker: name, school: school.value, cls: cls.value, suggest,
+    s1:+s1.value, s2:+s2.value, s3:+s3.value, s4:+s4.value, s5:+s5.value, total, time:now
+  };
+
+  const res = await fetch('/api/add', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  });
+
+  document.getElementById('result').style.display = 'block';
+  document.getElementById('show_speaker').innerText = name;
+  document.getElementById('show_school').innerText = school.value;
+  document.getElementById('show_cls').innerText = cls.value;
+  document.getElementById('show_s1').innerText = s1.value;
+  document.getElementById('show_s2').innerText = s2.value;
+  document.getElementById('show_s3').innerText = s3.value;
+  document.getElementById('show_s4').innerText = s4.value;
+  document.getElementById('show_s5').innerText = s5.value;
+  document.getElementById('show_suggest').innerText = suggest || '无';
+  document.getElementById('show_total').innerText = total;
+  document.getElementById('show_time').innerText = now;
+  alert('提交成功，数据已同步到管理后台');
+}
+
+function doLogin(){
+  if(document.getElementById('adminPwd').value === PASSWORD){
+    loginPage.style.display='none';adminPage.style.display='block';loadData();
+  }else{alert('密码错误');}
+}
+function logout(){adminPage.style.display='none';scorePage.style.display='none';loginPage.style.display='flex';}
+function gotoAdmin(){scorePage.style.display='none';loginPage.style.display='flex';}
+
+async function deleteItem(index){
+  if(!confirm('确定删除？')) return;
+  await fetch('/api/del', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ index })
+  });
+  loadData();
+}
+
+async function loadData(){
+  const resp = await fetch('/api/getAll');
+  let list = await resp.json();
+
+  let f = document.getElementById('filter').value;
+  let now = new Date();
+  let ty = now.getFullYear();
+  let tm = ty+'-'+(now.getMonth()+1);
+  let tw = getWeek(now);
+  let arr = list;
+  if(f==='year') arr=list.filter(x=>x.time.startsWith(ty));
+  if(f==='month') arr=list.filter(x=>x.time.includes(tm));
+  if(f==='week') arr=list.filter(x=>getWeek(new Date(x.time))===tw);
+  
+  document.getElementById('dataList').innerHTML = arr.map((x,index)=>`
+  <tr>
+    <td><button class="del-btn" onclick="deleteItem(${index})">删除</button></td>
+    <td>${x.time}</td><td>${x.speaker}</td><td>${x.school}</td><td>${x.cls}</td>
+    <td>${x.s1}</td><td>${x.s2}</td><td>${x.s3}</td><td>${x.s4}</td><td>${x.s5}</td><td>${x.total}</td>
+  </tr>`).join('');
+  
+  document.getElementById('st_total').innerText = list.length;
+  document.getElementById('st_year').innerText = list.filter(x=>x.time.startsWith(ty)).length;
+  document.getElementById('st_month').innerText = list.filter(x=>x.time.includes(tm)).length;
+  document.getElementById('st_week').innerText = list.filter(x=>getWeek(new Date(x.time))===tw).length;
+}
+
+function exportExcel(){
+  fetch('/api/getAll').then(res=>res.json()).then(list=>{
+    if(!list.length){alert('暂无数据');return}
+    let head = [['时间','讲解员','学校','班级','仪容礼仪','讲解能力','互动答疑','安全管理','服务态度','总分','意见建议']];
+    let body = list.map(x=>[x.time,x.speaker,x.school,x.cls,x.s1,x.s2,x.s3,x.s4,x.s5,x.total,x.suggest||'无']);
+    let ws = XLSX.utils.aoa_to_sheet([...head,...body]);
+    let wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,ws,'评价记录');
+    XLSX.writeFile(wb,'白鹿原研学评价全年记录.xlsx');
+  })
+}
+
+function getWeek(d){
+  d = new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  let day = d.getUTCDay()||7;
+  d.setUTCDate(d.getUTCDate()+4-day);
+  let y = new Date(Date.UTC(d.getUTCFullYear(),0,1));
+  return Math.ceil(((d-y)/86400000+1)/7);
+}
+
+loginPage.style.display = 'none'; scorePage.style.display = 'block';
+</script>
+</body>
+</html>
